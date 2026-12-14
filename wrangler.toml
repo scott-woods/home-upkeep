@@ -1,6 +1,8 @@
 name = "home-upkeep"
 main = "src/worker/index.ts"
 compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
 
 [assets]
 directory = "dist/web"
@@ -16,7 +18,7 @@ database_id = "4ec5122a-63cb-4cf5-a22e-bd52a98de84c"
 migrations_dir = "migrations"
 
 [vars]
-# TODO(decide before enrolling anyone): passkeys bind to RP_ID/ORIGIN.
-RP_ID = "home-upkeep.REPLACE_ME.workers.dev"
-ORIGIN = "https://home-upkeep.REPLACE_ME.workers.dev"
+# Passkeys bind to RP_ID/ORIGIN. Changing the hostname means re-enrolling both users.
+RP_ID = "home-upkeep.home-upkeep.workers.dev"
+ORIGIN = "https://home-upkeep.home-upkeep.workers.dev"
 HOUSEHOLD_TZ = "America/New_York"
