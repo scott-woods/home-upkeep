@@ -1,0 +1,22 @@
+name = "home-upkeep"
+main = "src/worker/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "dist/web"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "home-upkeep"
+# Fill in after `wrangler d1 create home-upkeep`
+database_id = "4ec5122a-63cb-4cf5-a22e-bd52a98de84c"
+migrations_dir = "migrations"
+
+[vars]
+# TODO(decide before enrolling anyone): passkeys bind to RP_ID/ORIGIN.
+RP_ID = "home-upkeep.REPLACE_ME.workers.dev"
+ORIGIN = "https://home-upkeep.REPLACE_ME.workers.dev"
+HOUSEHOLD_TZ = "America/New_York"

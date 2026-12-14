@@ -1,0 +1,37 @@
+{
+  "name": "home-upkeep",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "dev:worker": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "deploy": "pnpm build:web && wrangler deploy",
+    "migrate:local": "wrangler d1 migrations apply home-upkeep --local",
+    "migrate:remote": "wrangler d1 migrations apply home-upkeep --remote",
+    "backup": "tsx scripts/backup.ts",
+    "user:create": "tsx scripts/create-user.ts"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.0",
+    "hono": "^5.0.2"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@playwright/test": "^1.66.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}
