@@ -1,6 +1,8 @@
 <script lang="ts">
   import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
   import { api, OfflineError, type Me } from './api';
+  import Chores from './Chores.svelte';
+  import { setHouseholdTz } from './format';
 
   type View = 'loading' | 'login' | 'enroll' | 'me';
 
@@ -34,6 +36,7 @@
       if (status === 200) {
         error = '';
         me = data;
+        setHouseholdTz(data.householdTz);
         view = 'me';
       } else {
         view = isEnrollPath && enrollToken ? 'enroll' : 'login';
@@ -146,11 +149,18 @@
     </button>
   </div>
 {:else if view === 'me' && me}
-  <div class="card">
-    <p>Signed in as <strong>{me.user.name}</strong></p>
-    <p class="muted">Household time zone: {me.householdTz}</p>
-  </div>
-  <button onclick={logout} disabled={busy}>Sign out</button>
+  <p class="muted who">
+    Signed in as <strong>{me.user.name}</strong> · {me.householdTz}
+    <button class="link" onclick={logout} disabled={busy}>Sign out</button>
+  </p>
+  <Chores
+    meId={me.user.id}
+    {offline}
+    onunauth={() => {
+      me = null;
+      view = 'login';
+    }}
+  />
 {/if}
 
 {#if showInstallHint && view !== 'loading'}
