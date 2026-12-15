@@ -10,11 +10,15 @@ export interface Me {
 }
 
 /** JSON fetch. A network failure becomes OfflineError so the UI can say "changes not saved". */
-export async function api<T>(path: string, body?: unknown): Promise<{ status: number; data: T }> {
+export async function api<T>(
+  path: string,
+  body?: unknown,
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = body === undefined ? 'GET' : 'POST',
+): Promise<{ status: number; data: T }> {
   let res: Response;
   try {
     res = await fetch(path, {
-      method: body === undefined ? 'GET' : 'POST',
+      method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'same-origin',

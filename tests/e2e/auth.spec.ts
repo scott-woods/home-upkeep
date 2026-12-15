@@ -1,32 +1,6 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-
-/** Mints an enrollment link with the real CLI script against the e2e local DB. */
-function enrollmentLink(name: string): string {
-  const out = execFileSync(
-    process.execPath,
-    ['node_modules/tsx/dist/cli.mjs', 'scripts/create-user.ts', name],
-    { encoding: 'utf8', env: { ...process.env, PERSIST_TO: '.wrangler/e2e' } },
-  );
-  const m = /(http:\/\/localhost:\d+\/enroll\?token=\S+)/.exec(out);
-  if (!m) throw new Error(`no link in output:\n${out}`);
-  return m[1]!;
-}
-
-async function virtualAuthenticator(context: BrowserContext, page: Page) {
-  const cdp = await context.newCDPSession(page);
-  await cdp.send('WebAuthn.enable');
-  await cdp.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
-}
+import { enrollmentLink, virtualAuthenticator } from './helpers';
 
 test('enroll, stay logged in, log out, log back in', async ({ page, context }) => {
   const link = enrollmentLink('Sam');

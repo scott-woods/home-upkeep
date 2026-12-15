@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Home Upkeep: a private two-user PWA for chores, routines and tasks. `SPEC.md` is the source of truth for behavior (recurrence rules, completion safety/409 semantics, milestones, per-feature verification in §9). Only milestone (a), deploy skeleton with passkey login, is implemented so far; build milestones in order (§8).
+Home Upkeep: a private two-user PWA for chores, routines and tasks. `SPEC.md` is the source of truth for behavior (recurrence rules, completion safety/409 semantics, milestones, per-feature verification in §9). Milestones (a) deploy skeleton with passkey login and (b) chores and recurrence are implemented; build the rest in order (§8).
 
 ## Commands
 
@@ -26,6 +26,7 @@ Local setup needs `.dev.vars` copied from `.dev.vars.example` (local RP_ID/ORIGI
 - **Passkeys bind to `RP_ID`/`ORIGIN` in `wrangler.toml`.** Changing the hostname forces re-enrolling both users. CI refuses to deploy if `REPLACE_ME` remains in that file.
 - Tests run in-process via `app.request(path, init, env)` against real local D1 (`tests/integration`); `tests/setup.ts` applies migrations. Test bindings (`RP_ID=localhost`, etc.) are set in `vitest.config.ts`, not `wrangler.toml`.
 - Frontend in `src/web` (Svelte 5, `api.ts` is the fetch wrapper, vite-plugin-pwa for the PWA).
+- Chores (milestone b): recurrence/bucketing are pure functions in `src/shared/recurrence.ts` (unit-tested, injected `today`); routes in `src/worker/chores.ts` and `categories.ts`. Complete/undo are single guarded `DB.batch` writes (UPDATE guarded on the client's due date, INSERT gated on `changes() = 1`), which is what makes concurrent completes safe. `completed_on` rejects a same-day repeat when a completion leaves the due date unchanged. Dates are household-local `YYYY-MM-DD`; the API returns `today` so clients bucket on the server's date.
 - Schema changes go in new numbered files under `migrations/`. CI applies them to remote D1 on deploy.
 
 ## CI/deploy
